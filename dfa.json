@@ -1,0 +1,35 @@
+{
+  "type": "DFA",
+  "states": [
+    "M0",
+    "M1",
+    "M2",
+    "M3"
+  ],
+  "alphabet": [
+    "a",
+    "b"
+  ],
+  "start_state": "M0",
+  "accept_states": [
+    "M1"
+  ],
+  "transitions": {
+    "M0": {
+      "a": "M2",
+      "b": "M0"
+    },
+    "M1": {
+      "a": "M2",
+      "b": "M0"
+    },
+    "M2": {
+      "a": "M2",
+      "b": "M3"
+    },
+    "M3": {
+      "a": "M2",
+      "b": "M1"
+    }
+  }
+}

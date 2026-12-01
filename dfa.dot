@@ -1,0 +1,16 @@
+digraph "Converted_DFA" {
+    rankdir=LR;
+    node [shape=circle, fontname="Helvetica"];
+    edge [fontname="Helvetica"];
+    __start [shape=none, label="", width=0, height=0];
+    __start -> "M0";
+    "M1" [shape=doublecircle];
+    "M3" -> "M2" [label="a"];
+    "M3" -> "M1" [label="b"];
+    "M1" -> "M2" [label="a"];
+    "M1" -> "M0" [label="b"];
+    "M2" -> "M2" [label="a"];
+    "M2" -> "M3" [label="b"];
+    "M0" -> "M2" [label="a"];
+    "M0" -> "M0" [label="b"];
+}

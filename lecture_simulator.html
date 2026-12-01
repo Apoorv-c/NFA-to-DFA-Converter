@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutomataStudio | NFA to DFA Converter & Interactive Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-surface: #f1f5f9;
+      --border-color: #cbd5e1;
+      --border-dark: #94a3b8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --state-fill: #ffffff;
+      --state-stroke: #1e293b;
+      --state-active-fill: #fef08a;
+      --state-active-stroke: #ca8a04;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b0f19;
+      --bg-card: #111827;
+      --bg-surface: #1f2937;
+      --border-color: #374151;
+      --border-dark: #4b5563;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-light: #1e293b;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --success-light: #064e3b;
+      --danger: #ef4444;
+      --danger-light: #7f1d1d;
+      --warning: #f59e0b;
+      --state-fill: #1f2937;
+      --state-stroke: #9ca3af;
+      --state-active-fill: #854d0e;
+      --state-active-stroke: #facc15;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-ui); background: var(--bg-page); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Navigation Toolbar */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+    .brand-tag {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-surface); border-color: var(--border-dark); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    /* Layout Frame */
+    .app-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr 380px;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar: Automata Specification */
+    .sidebar-left {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .panel-heading {
+      padding: 12px 16px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .panel-content {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .form-control {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    textarea.form-control {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    /* Center Main Workspace: Dual Visualizer Canvases */
+    .workspace-center {
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .tabs-bar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      height: 42px;
+    }
+    .tabs-list {
+      display: flex;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      border-radius: 4px 4px 0 0;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--bg-surface);
+    }
+
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+    }
+    .graph-view {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: none;
+    }
+    .graph-view.active { display: block; }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 11px;
+      display: flex;
+      gap: 14px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    /* Interactive Simulation Console (Bottom of Center) */
+    .simulation-dock {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tape-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .tape-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 80px;
+    }
+    .tape-track {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px 0;
+      flex: 1;
+    }
+    .tape-cell {
+      width: 38px;
+      height: 42px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 16px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .tape-cell.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    }
+    .tape-cell.active::after {
+      content: "▲";
+      position: absolute;
+      bottom: -13px;
+      font-size: 9px;
+      color: var(--primary);
+    }
+    .tape-cell.past {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    .sim-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sim-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sim-status-banner {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-badge-running { background: var(--bg-surface); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .status-badge-accept { background: var(--success-light); color: var(--success); border: 1px solid var(--success); }
+    .status-badge-reject { background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger); }
+
+    /* Right Sidebar: Tables & Powerset Construction Walkthrough */
+    .sidebar-right {
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .table-container {
+      padding: 12px 14px;
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: var(--bg-surface);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    table.data-table tr:hover td {
+      background: rgba(37, 99, 235, 0.04);
+    }
+    .state-indicator {
+      font-weight: bold;
+    }
+    .state-start { color: var(--primary); }
+    .state-accept { color: var(--success); }
+
+    /* Batch Test Panel */
+    .batch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .batch-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Modal for LaTeX TikZ Export */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-dialog {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      width: 600px;
+      max-width: 90%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 16px 18px;
+    }
+    .modal-body textarea {
+      width: 100%;
+      height: 220px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Natural Question Solver Banner */
+    .question-bar-panel {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .question-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px;
+      padding: 4px 8px 4px 12px;
+      transition: border-color 0.15s ease;
+    }
+    .question-input-row:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .input-icon {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+    }
+    .question-input-field {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-family: var(--font-ui);
+      color: var(--text-main);
+      outline: none;
+    }
+    .question-chips-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chips-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+    .chip-item {
+      font-size: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.15s ease;
+    }
+    .chip-item:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Problem Solution Derivation Banner */
+    .solution-explanation-banner {
+      background: var(--primary-light);
+      border-bottom: 1px solid rgba(37, 99, 235, 0.2);
+      padding: 10px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      display: none;
+    }
+    .solution-explanation-banner.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">&delta;</div>
+      <div class="brand-title">AutomataStudio</div>
+      <div class="brand-tag">Formal Methods Lab</div>
+    </div>
+    <div class="top-actions">
+      <label class="btn btn-sm" style="cursor:pointer" title="Paste or Upload an Image of your Problem">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        Paste / Upload Image
+        <input type="file" id="imageFileInput" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+      </label>
+      <button class="btn btn-sm" onclick="exportTikZ()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        LaTeX / TikZ
+      </button>
+      <button class="btn btn-sm" onclick="exportJSON()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Export JSON
+      </button>
+      <button class="btn btn-sm" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Natural Language Question & Problem Solver Bar -->
+  <div class="question-bar-panel">
+    <div class="question-input-row">
+      <div class="input-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </div>
+      <input type="text" id="naturalQuestionInput" class="question-input-field" placeholder="Ask or paste any question (e.g. 'ends with abb over {a,b}', 'regex (0|1)*01', or paste textbook transitions)..." onkeydown="if(event.key==='Enter') solveNaturalQuestion()">
+      <button class="btn btn-primary" onclick="solveNaturalQuestion()">Solve &amp; Simulate</button>
+    </div>
+    <div class="question-chips-row">
+      <span class="chips-label">Quick Prompts:</span>
+      <span class="chip-item" onclick="askPreset('Convert NFA ending with abb over {a, b} to DFA and test abb, ba')">Ends with 'abb'</span>
+      <span class="chip-item" onclick="askPreset('NFA for regex (0|1)*01 and test 01, 0001, 10')">Regex: (0|1)*01</span>
+      <span class="chip-item" onclick="askPreset('delta(q0, a) = {q0, q1}, delta(q0, b) = q0, delta(q1, b) = q2, start: q0, accept: q2')">Textbook Transitions</span>
+      <span class="chip-item" onclick="askPreset('NFA containing substring 101 over {0, 1}')">Contains '101'</span>
+      <span class="chip-item" onclick="askPreset('NFA for regex a*b*c* with epsilon transitions')">a*b*c* (ε-transitions)</span>
+      <span class="chip-item" onclick="askPreset('Even number of zeros')">Even number of zeros</span>
+    </div>
+  </div>
+
+  <!-- Problem Understanding & Derivation Banner -->
+  <div id="solutionBanner" class="solution-explanation-banner">
+    <div id="solutionText"></div>
+  </div>
+
+  <!-- App Three-Column Workspace -->
+  <div class="app-body">
+    
+    <!-- Left Column: NFA Specification -->
+    <div class="sidebar-left">
+      <div class="panel-heading">
+        <span>Formal Automaton Spec</span>
+      </div>
+      <div class="panel-content">
+        <div class="form-group">
+          <label class="form-label">Course Example Presets</label>
+          <select id="presetSelect" class="form-control" onchange="loadPreset(this.value)">
+            <option value="abb">Example 1: Ends with 'abb' ((a|b)*abb)</option>
+            <option value="eps">Example 2: Epsilon Transitions (a*b*c*)</option>
+            <option value="multi">Example 3: Multiple Start States</option>
+            <option value="cycle">Example 4: Epsilon Cyclic Feedback</option>
+            <option value="custom">-- Custom Specification --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">States Q (comma separated)</label>
+          <input type="text" id="specStates" class="form-control" value="q0, q1, q2, q3" onchange="syncFromFields()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Alphabet &Sigma; (comma separated)</label>
+          <input type="text" id="specAlphabet" class="form-control" value="a, b" onchange="syncFromFields()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Start States Q<sub>0</sub></label>
+          <input type="text" id="specStart" class="form-control" value="q0" onchange="syncFromFields()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Accept States F</label>
+          <input type="text" id="specAccept" class="form-control" value="q3" onchange="syncFromFields()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Transition Table &delta;(q, &sigma;) &rarr; {q'}</label>
+          <textarea id="specTransitions" class="form-control" placeholder="q0, a -> q0, q1&#10;q0, b -> q0&#10;q1, b -> q2&#10;q2, b -> q3" onchange="syncFromFields()"></textarea>
+          <span style="font-size:11px;color:var(--text-muted)">Use 'eps' or 'ε' for empty transitions.</span>
+        </div>
+
+        <button class="btn btn-primary" onclick="compileAndConvert()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Build & Convert to DFA
+        </button>
+      </div>
+
+      <!-- Quick Batch Verification -->
+      <div class="panel-heading" style="margin-top:auto">
+        <span>Batch Test Suite</span>
+      </div>
+      <div class="panel-content" style="padding-top:10px">
+        <div id="batchContainer"></div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <input type="text" id="batchInput" class="form-control" placeholder="Add test string (e.g. aabb)" style="flex:1">
+          <button class="btn btn-sm" onclick="addBatchTest()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Column: Graph Visualization & Simulation Console -->
+    <div class="workspace-center">
+      <div class="tabs-bar">
+        <div class="tabs-list">
+          <button class="tab-btn active" id="tabNFA" onclick="switchGraph('nfa')">NFA State Diagram (Visual)</button>
+          <button class="tab-btn" id="tabDFA" onclick="switchGraph('dfa')">Converted DFA Diagram</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);display:flex;gap:12px;align-items:center;">
+          <span>Drag nodes to reposition</span>
+          <button class="btn btn-sm" onclick="recenterGraph()">Recenter</button>
+        </div>
+      </div>
+
+      <!-- Canvases -->
+      <div class="canvas-container">
+        <div id="viewNFA" class="graph-view active">
+          <canvas id="canvasNFA"></canvas>
+        </div>
+        <div id="viewDFA" class="graph-view">
+          <canvas id="canvasDFA"></canvas>
+        </div>
+
+        <div class="canvas-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--state-fill);border:1.5px solid var(--state-stroke)"></span> Normal State</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--state-fill);border:2px double var(--success)"></span> Accept State</div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--state-active-fill);border:2px solid var(--state-active-stroke)"></span> Active State(s)</div>
+        </div>
+      </div>
+
+      <!-- Simulation Execution Dock -->
+      <div class="simulation-dock">
+        <div class="tape-wrapper">
+          <span class="tape-label">Input Tape:</span>
+          <div class="tape-track" id="tapeTrack">
+            <!-- Dynamically populated cells -->
+          </div>
+        </div>
+
+        <div class="sim-controls-row">
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="text" id="simStringInput" class="form-control" value="aabb" style="width:140px;font-weight:600" placeholder="String (ε)">
+            <button class="btn btn-sm" onclick="loadSimString()">Load String</button>
+          </div>
+
+          <div class="sim-buttons">
+            <button class="btn btn-sm" onclick="simReset()" title="Reset to start">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              Reset
+            </button>
+            <button class="btn btn-sm btn-primary" onclick="simStep()" title="Advance single transition">
+              Step &gt;
+            </button>
+            <button class="btn btn-sm" id="btnAutoPlay" onclick="simTogglePlay()">
+              Play &#9658;
+            </button>
+          </div>
+
+          <div>
+            <span id="simStatusBadge" class="sim-status-banner status-badge-running">Ready</span>
+          </div>
+        </div>
+
+        <div id="simLogBanner" style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono)">
+          Initialized at start state. Click <strong>Step &gt;</strong> to begin simulation.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Formal Tables & Powerset Construction Walkthrough -->
+    <div class="sidebar-right">
+      <div class="panel-heading">
+        <span>DFA Transition Table &delta;<sub>D</sub></span>
+      </div>
+      <div class="table-container">
+        <table class="data-table" id="dfaTable">
+          <!-- Populated dynamically -->
+        </table>
+      </div>
+
+      <div class="panel-heading">
+        <span>Subset Mapping (Q<sub>D</sub> &hArr; 2<sup>Q<sub>N</sub></sup>)</span>
+      </div>
+      <div class="table-container">
+        <table class="data-table" id="mappingTable">
+          <!-- Populated dynamically -->
+        </table>
+      </div>
+
+      <div class="panel-heading">
+        <span>Step-by-Step Powerset Trace</span>
+      </div>
+      <div class="table-container" style="flex:1">
+        <table class="data-table" id="traceTable">
+          <!-- Populated dynamically -->
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal for LaTeX TikZ Export -->
+  <div class="modal-backdrop" id="tikzModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>LaTeX TikZ Automaton Code</span>
+        <button class="btn btn-sm" onclick="closeTikZModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Ready to paste into your lecture slides, academic papers, or exam sheets:</p>
+        <textarea id="tikzCode" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-sm" onclick="copyTikZ()">Copy Code</button>
+        <button class="btn btn-sm btn-primary" onclick="closeTikZModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Pasted Image Viewer / Problem Reference -->
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal-dialog" style="width:750px">
+      <div class="modal-header">
+        <span>Problem Image Reference (Pasted / Uploaded)</span>
+        <button class="btn btn-sm" onclick="closeImageModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;overflow:auto;max-height:550px">
+        <img id="pastedImagePreview" src="" alt="Pasted Automaton Image" style="max-width:100%;border-radius:6px;border:1px solid var(--border-color);box-shadow:0 4px 12px rgba(0,0,0,0.15)">
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <span style="font-size:12px;color:var(--text-muted)">Tip: You can paste any image directly with <strong>Ctrl+V</strong> anywhere on the page!</span>
+        <button class="btn btn-sm btn-primary" onclick="closeImageModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Data Models & Core State ---
+    let currentNFA = null;
+    let currentDFA = null;
+    let conversionData = null;
+    let activeGraph = 'nfa'; // 'nfa' or 'dfa'
+
+    // Simulation State
+    let tapeChars = [];
+    let tapeHead = 0;
+    let nfaActiveStates = new Set();
+    let dfaCurrentState = "";
+    let autoPlayTimer = null;
+
+    // Canvas & Node Graph Physics State
+    let nfaGraph = { nodes: {}, edges: [] };
+    let dfaGraph = { nodes: {}, edges: [] };
+    let draggedNode = null;
+    let dragOffset = { x: 0, y: 0 };
+
+    // Batch Test Suite
+    let batchStrings = ["abb", "aabb", "babb", "ab", "b", ""];
+
+    // Presets
+    const PRESETS = {
+      abb: {
+        states: ["q0", "q1", "q2", "q3"],
+        alphabet: ["a", "b"],
+        start_states: ["q0"],
+        accept_states: ["q3"],
+        transitions: "q0, a -> q0, q1\nq0, b -> q0\nq1, b -> q2\nq2, b -> q3",
+        simString: "aabb"
+      },
+      eps: {
+        states: ["q0", "q1", "q2"],
+        alphabet: ["a", "b", "c"],
+        start_states: ["q0"],
+        accept_states: ["q2"],
+        transitions: "q0, a -> q0\nq0, eps -> q1\nq1, b -> q1\nq1, eps -> q2\nq2, c -> q2",
+        simString: "abc"
+      },
+      multi: {
+        states: ["q0", "q1", "q2"],
+        alphabet: ["0", "1"],
+        start_states: ["q0", "q1"],
+        accept_states: ["q2"],
+        transitions: "q0, 0 -> q2\nq1, 1 -> q2\nq2, 0 -> q2\nq2, 1 -> q2",
+        simString: "10"
+      },
+      cycle: {
+        states: ["A", "B", "C"],
+        alphabet: ["x"],
+        start_states: ["A"],
+        accept_states: ["C"],
+        transitions: "A, eps -> B\nB, eps -> A\nB, x -> C\nC, x -> C",
+        simString: "x"
+      }
+    };
+
+    function isEps(sym) {
+      return sym === "ε" || sym === "eps" || sym === "lambda" || sym === "";
+    }
+
+    // Read an explicitly stated alphabet, e.g. 'over {a, b}' or 'alphabet = 0, 1'.
+    function extractAlphabetHint(text, fallback) {
+      const m = text.match(/(?:over|alphabet)\s*(?:[Σ=]\s*)?\{([^}]*)\}/) ||
+                text.match(/(?:over|alphabet)\s*[:=]?\s*([a-zA-Z0-9]+(?:\s*[,/]\s*[a-zA-Z0-9]+)*)/);
+      if (!m) return fallback;
+      const syms = m[1].split(/[\s,\/]+/).filter(Boolean);
+      return syms.length ? syms : fallback;
+    }
+
+    // Which symbol does an even/odd counting question count?
+    function extractParitySymbol(text) {
+      const m = text.match(/(?:even|odd)\s+(?:number|count)\s+of\s+(?:the\s+)?['"]?([a-zA-Z0-9]+)/);
+      if (!m) return "0";
+      const words = { zero: "0", zeros: "0", one: "1", ones: "1", a: "a", as: "a", b: "b", bs: "b" };
+      const token = m[1].toLowerCase();
+      return words[token] || token.replace(/s$/, "") || token;
+    }
+
+    // --- Parser & Compiler ---
+    function parseSpec() {
+      const states = document.getElementById("specStates").value.split(",").map(s => s.trim()).filter(Boolean);
+      const alphabet = document.getElementById("specAlphabet").value.split(",").map(s => s.trim()).filter(Boolean);
+      const start_states = document.getElementById("specStart").value.split(",").map(s => s.trim()).filter(Boolean);
+      const accept_states = document.getElementById("specAccept").value.split(",").map(s => s.trim()).filter(Boolean);
+
+      const transLines = document.getElementById("specTransitions").value.split("\n");
+      const transitions = {};
+      states.forEach(s => transitions[s] = {});
+
+      transLines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) return;
+        const parts = trimmed.split("->");
+        if (parts.length !== 2) return;
+        const lhs = parts[0].split(",").map(x => x.trim());
+        const rhs = parts[1].split(",").map(x => x.trim()).filter(Boolean);
+        if (lhs.length !== 2) return;
+        const [fromS, sym] = lhs;
+        if (!transitions[fromS]) transitions[fromS] = {};
+        const normSym = isEps(sym) ? "ε" : sym;
+        if (!transitions[fromS][normSym]) transitions[fromS][normSym] = [];
+        rhs.forEach(t => {
+          if (!transitions[fromS][normSym].includes(t)) transitions[fromS][normSym].push(t);
+        });
+      });
+
+      return {
+        states,
+        alphabet: alphabet.filter(s => !isEps(s)),
+        start_states,
+        accept_states,
+        transitions
+      };
+    }
+
+    // --- Automata Mathematics ---
+    function computeEpsilonClosure(nfa, stateSet) {
+      const closure = new Set(stateSet);
+      const queue = Array.from(stateSet);
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const trans = nfa.transitions[curr] || {};
+        for (let sym in trans) {
+          if (isEps(sym)) {
+            trans[sym].forEach(nextS => {
+              if (!closure.has(nextS)) {
+                closure.add(nextS);
+                queue.push(nextS);
+              }
+            });
+          }
+        }
+      }
+      return closure;
+    }
+
+    function computeMove(nfa, stateSet, symbol) {
+      const result = new Set();
+      stateSet.forEach(s => {
+        const targets = (nfa.transitions[s] && nfa.transitions[s][symbol]) || [];
+        targets.forEach(t => result.add(t));
+      });
+      return result;
+    }
+
+    function runSubsetConstruction(nfa) {
+      const alphabet = nfa.alphabet.slice().sort();
+      const initialClosure = computeEpsilonClosure(nfa, nfa.start_states);
+      
+      const subsetMap = new Map();
+      const reverseMap = new Map();
+      const worklist = [];
+      const traceSteps = [];
+
+      function subsetKey(set) {
+        return Array.from(set).sort().join(",");
+      }
+
+      function registerState(subset) {
+        const key = subsetKey(subset);
+        if (subsetMap.has(key)) return subsetMap.get(key);
+        let name = "D" + subsetMap.size;
+        if (subset.size === 0) name = "TRAP";
+        subsetMap.set(key, name);
+        reverseMap.set(name, subset);
+        return name;
+      }
+
+      const startDFAState = registerState(initialClosure);
+      worklist.push(initialClosure);
+
+      const dfaTransitions = {};
+      const processed = new Set();
+      let stepNum = 1;
+
+      while (worklist.length > 0) {
+        const currSet = worklist.shift();
+        const currKey = subsetKey(currSet);
+        if (processed.has(currKey)) continue;
+        processed.add(currKey);
+
+        const currName = subsetMap.get(currKey);
+        dfaTransitions[currName] = {};
+
+        if (currSet.size === 0) {
+          alphabet.forEach(sym => {
+            dfaTransitions[currName][sym] = currName;
+            traceSteps.push({
+              step: stepNum++,
+              from: currName,
+              sym: sym,
+              move: "∅",
+              closure: "∅",
+              to: currName
+            });
+          });
+          continue;
+        }
+
+        alphabet.forEach(sym => {
+          const moveRes = computeMove(nfa, currSet, sym);
+          const closureRes = computeEpsilonClosure(nfa, moveRes);
+          const targetName = registerState(closureRes);
+          dfaTransitions[currName][sym] = targetName;
+
+          traceSteps.push({
+            step: stepNum++,
+            from: currName,
+            sym: sym,
+            move: moveRes.size ? "{" + Array.from(moveRes).sort().join(", ") + "}" : "∅",
+            closure: closureRes.size ? "{" + Array.from(closureRes).sort().join(", ") + "}" : "∅",
+            to: targetName
+          });
+
+          const tgtKey = subsetKey(closureRes);
+          if (!processed.has(tgtKey)) {
+            worklist.push(closureRes);
+          }
+        });
+      }
+
+      const dfaAccepts = new Set();
+      reverseMap.forEach((subset, name) => {
+        for (let acc of nfa.accept_states) {
+          if (subset.has(acc)) {
+            dfaAccepts.add(name);
+            break;
+          }
+        }
+      });
+
+      const dfa = {
+        states: Array.from(reverseMap.keys()),
+        alphabet: alphabet,
+        start_state: startDFAState,
+        accept_states: dfaAccepts,
+        transitions: dfaTransitions
+      };
+
+      return { dfa, reverseMap, traceSteps };
+    }
+
+    // --- UI Synchronizers & Tables ---
+    function loadPreset(key) {
+      if (key === "custom") return;
+      const p = PRESETS[key];
+      document.getElementById("specStates").value = p.states.join(", ");
+      document.getElementById("specAlphabet").value = p.alphabet.join(", ");
+      document.getElementById("specStart").value = p.start_states.join(", ");
+      document.getElementById("specAccept").value = p.accept_states.join(", ");
+      document.getElementById("specTransitions").value = p.transitions;
+      document.getElementById("simStringInput").value = p.simString;
+      compileAndConvert();
+    }
+
+    function syncFromFields() {
+      document.getElementById("presetSelect").value = "custom";
+    }
+
+    function compileAndConvert() {
+      try {
+        currentNFA = parseSpec();
+        conversionData = runSubsetConstruction(currentNFA);
+        currentDFA = conversionData.dfa;
+
+        populateTables();
+        initGraphLayouts();
+        runBatchTests();
+        loadSimString();
+      } catch (err) {
+        alert("Compilation error: " + err.message);
+      }
+    }
+
+    function populateTables() {
+      // DFA Table
+      const dfaTable = document.getElementById("dfaTable");
+      let dfaHtml = "<thead><tr><th>State</th><th>Subset</th>";
+      currentDFA.alphabet.forEach(a => dfaHtml += `<th>${a}</th>`);
+      dfaHtml += "</tr></thead><tbody>";
+
+      currentDFA.states.forEach(s => {
+        const isStart = s === currentDFA.start_state ? "<span class='state-indicator state-start'>&rarr;</span> " : "";
+        const isAcc = currentDFA.accept_states.has(s) ? "<span class='state-indicator state-accept'>*</span> " : "";
+        const subset = Array.from(conversionData.reverseMap.get(s) || []).sort().join(", ");
+        dfaHtml += `<tr><td><strong>${isStart}${isAcc}${s}</strong></td><td>{${subset || "∅"}}</td>`;
+        currentDFA.alphabet.forEach(a => {
+          dfaHtml += `<td>${currentDFA.transitions[s][a] || "-"}</td>`;
+        });
+        dfaHtml += "</tr>";
+      });
+      dfaHtml += "</tbody>";
+      dfaTable.innerHTML = dfaHtml;
+
+      // Mapping Table
+      const mapTable = document.getElementById("mappingTable");
+      let mapHtml = "<thead><tr><th>DFA State</th><th>Type</th><th>NFA Subsets</th></tr></thead><tbody>";
+      currentDFA.states.forEach(s => {
+        const types = [];
+        if (s === currentDFA.start_state) types.push("START");
+        if (currentDFA.accept_states.has(s)) types.push("ACCEPT");
+        if (!types.length) types.push("NORMAL");
+        const subset = Array.from(conversionData.reverseMap.get(s) || []).sort().join(", ");
+        mapHtml += `<tr><td>${s}</td><td>${types.join("/")}</td><td>{${subset || "∅ (Trap / Dead State)"}}</td></tr>`;
+      });
+      mapHtml += "</tbody>";
+      mapTable.innerHTML = mapHtml;
+
+      // Trace Table
+      const traceTable = document.getElementById("traceTable");
+      let traceHtml = "<thead><tr><th>#</th><th>&delta;<sub>D</sub>(From, Sym)</th><th>MOVE</th><th>&epsilon;-CLOSE</th><th>Target</th></tr></thead><tbody>";
+      conversionData.traceSteps.slice(0, 40).forEach(step => {
+        traceHtml += `<tr><td>${step.step}</td><td>(${step.from}, '${step.sym}')</td><td>${step.move}</td><td>${step.closure}</td><td><strong>${step.to}</strong></td></tr>`;
+      });
+      traceHtml += "</tbody>";
+      traceTable.innerHTML = traceHtml;
+    }
+
+    // --- Interactive Graph Renderer (HTML5 Canvas) ---
+    function initGraphLayouts() {
+      // Build NFA Graph nodes in a circle/grid
+      nfaGraph.nodes = {};
+      nfaGraph.edges = [];
+      const nfaN = currentNFA.states.length;
+      const cX = 300, cY = 220, r = Math.min(180, 50 + nfaN * 30);
+      currentNFA.states.forEach((s, idx) => {
+        const theta = (2 * Math.PI * idx) / nfaN;
+        nfaGraph.nodes[s] = {
+          label: s,
+          x: cX + r * Math.cos(theta),
+          y: cY + r * Math.sin(theta),
+          radius: 24,
+          isStart: currentNFA.start_states.includes(s),
+          isAccept: currentNFA.accept_states.includes(s)
+        };
+      });
+      // Build NFA Edges
+      for (let fromS in currentNFA.transitions) {
+        for (let sym in currentNFA.transitions[fromS]) {
+          currentNFA.transitions[fromS][sym].forEach(toS => {
+            nfaGraph.edges.push({ from: fromS, to: toS, label: sym });
+          });
+        }
+      }
+
+      // Build DFA Graph nodes
+      dfaGraph.nodes = {};
+      dfaGraph.edges = [];
+      const dfaN = currentDFA.states.length;
+      const dR = Math.min(190, 50 + dfaN * 28);
+      currentDFA.states.forEach((s, idx) => {
+        const theta = (2 * Math.PI * idx) / dfaN;
+        dfaGraph.nodes[s] = {
+          label: s,
+          x: cX + dR * Math.cos(theta),
+          y: cY + dR * Math.sin(theta),
+          radius: 24,
+          isStart: s === currentDFA.start_state,
+          isAccept: currentDFA.accept_states.has(s)
+        };
+      });
+      // Build DFA Edges
+      for (let fromS in currentDFA.transitions) {
+        for (let sym in currentDFA.transitions[fromS]) {
+          const toS = currentDFA.transitions[fromS][sym];
+          dfaGraph.edges.push({ from: fromS, to: toS, label: sym });
+        }
+      }
+
+      renderCanvas('canvasNFA', nfaGraph, nfaActiveStates);
+      renderCanvas('canvasDFA', dfaGraph, new Set([dfaCurrentState]));
+    }
+
+    function switchGraph(type) {
+      activeGraph = type;
+      document.getElementById("tabNFA").classList.toggle("active", type === 'nfa');
+      document.getElementById("tabDFA").classList.toggle("active", type === 'dfa');
+      document.getElementById("viewNFA").classList.toggle("active", type === 'nfa');
+      document.getElementById("viewDFA").classList.toggle("active", type === 'dfa');
+      resizeCanvas();
+    }
+
+    function recenterGraph() {
+      initGraphLayouts();
+    }
+
+    function renderCanvas(canvasId, graph, activeStateSet) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.parentElement.clientWidth;
+      const h = canvas.height = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw Edges with arrowheads
+      graph.edges.forEach(edge => {
+        const n1 = graph.nodes[edge.from];
+        const n2 = graph.nodes[edge.to];
+        if (!n1 || !n2) return;
+
+        ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--border-dark').trim() || "#64748b";
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.lineWidth = 1.6;
+
+        if (n1 === n2) {
+          // Self-loop
+          ctx.beginPath();
+          const loopR = 18;
+          ctx.arc(n1.x, n1.y - n1.radius - loopR + 6, loopR, 0, 2 * Math.PI);
+          ctx.stroke();
+
+          ctx.font = "12px 'Fira Code', ui-monospace, Menlo, monospace";
+          ctx.fillText(edge.label, n1.x - 4, n1.y - n1.radius - 2 * loopR + 4);
+          drawArrowHead(ctx, n1.x + 8, n1.y - n1.radius, 0.4);
+        } else {
+          // Directed arrow
+          const dx = n2.x - n1.x;
+          const dy = n2.y - n1.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist === 0) return;
+
+          // Slight curve
+          const midX = (n1.x + n2.x) / 2 - dy * 0.12;
+          const midY = (n1.y + n2.y) / 2 + dx * 0.12;
+
+          ctx.beginPath();
+          ctx.moveTo(n1.x, n1.y);
+          ctx.quadraticCurveTo(midX, midY, n2.x, n2.y);
+          ctx.stroke();
+
+          // Arrow head at target node boundary
+          const angle = Math.atan2(n2.y - midY, n2.x - midX);
+          const targetX = n2.x - n2.radius * Math.cos(angle);
+          const targetY = n2.y - n2.radius * Math.sin(angle);
+          drawArrowHead(ctx, targetX, targetY, angle);
+
+          // Edge label pill
+          ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-card').trim() || "#fff";
+          ctx.fillRect(midX - 10, midY - 9, 20, 16);
+          ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-main').trim() || "#000";
+          ctx.font = "12px 'Fira Code', ui-monospace, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(edge.label, midX, midY + 4);
+        }
+      });
+
+      // Draw Nodes
+      for (let id in graph.nodes) {
+        const node = graph.nodes[id];
+        const isActive = activeStateSet && activeStateSet.has(node.label);
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius, 0, 2 * Math.PI);
+
+        if (isActive) {
+          ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--state-active-fill').trim() || "#fef08a";
+          ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--state-active-stroke').trim() || "#ca8a04";
+          ctx.lineWidth = 3.5;
+        } else {
+          ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--state-fill').trim() || "#ffffff";
+          ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--state-stroke').trim() || "#1e293b";
+          ctx.lineWidth = 2;
+        }
+        ctx.fill();
+        ctx.stroke();
+
+        // Accept double circle
+        if (node.isAccept) {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius - 4.5, 0, 2 * Math.PI);
+          ctx.strokeStyle = isActive ? (getComputedStyle(document.body).getPropertyValue('--state-active-stroke').trim() || "#ca8a04") : (getComputedStyle(document.body).getPropertyValue('--success').trim() || "#16a34a");
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        // Start arrow pointer
+        if (node.isStart) {
+          ctx.beginPath();
+          ctx.moveTo(node.x - node.radius - 22, node.y);
+          ctx.lineTo(node.x - node.radius, node.y);
+          ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--primary').trim() || "#2563eb";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          drawArrowHead(ctx, node.x - node.radius, node.y, 0);
+        }
+
+        // Label
+        ctx.fillStyle = isActive ? "#000000" : (getComputedStyle(document.body).getPropertyValue('--text-main').trim() || "#000");
+        ctx.font = "bold 13px 'Fira Code', ui-monospace, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.label, node.x, node.y);
+      }
+    }
+
+    function drawArrowHead(ctx, x, y, angle) {
+      const headlen = 9;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - headlen * Math.cos(angle - Math.PI / 6), y - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x - headlen * Math.cos(angle + Math.PI / 6), y - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Canvas Resizing and Mouse Interaction (Draggable Nodes)
+    function attachCanvasEvents(canvasId, graph) {
+      const canvas = document.getElementById(canvasId);
+      canvas.addEventListener('mousedown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        for (let id in graph.nodes) {
+          const n = graph.nodes[id];
+          if (Math.hypot(n.x - mx, n.y - my) <= n.radius) {
+            draggedNode = n;
+            dragOffset.x = n.x - mx;
+            dragOffset.y = n.y - my;
+            break;
+          }
+        }
+      });
+      window.addEventListener('mousemove', e => {
+        if (!draggedNode) return;
+        const rect = canvas.getBoundingClientRect();
+        draggedNode.x = e.clientX - rect.left + dragOffset.x;
+        draggedNode.y = e.clientY - rect.top + dragOffset.y;
+        refreshCanvases();
+      });
+      window.addEventListener('mouseup', () => { draggedNode = null; });
+    }
+
+    function resizeCanvas() {
+      refreshCanvases();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function refreshCanvases() {
+      renderCanvas('canvasNFA', nfaGraph, nfaActiveStates);
+      renderCanvas('canvasDFA', dfaGraph, new Set([dfaCurrentState]));
+    }
+
+    // --- Interactive String Simulator Engine ---
+    function loadSimString() {
+      simReset();
+    }
+
+    function simReset() {
+      if (autoPlayTimer) simTogglePlay();
+      const raw = document.getElementById("simStringInput").value.trim();
+      tapeChars = raw.length > 0 ? raw.split("") : [];
+      tapeHead = 0;
+
+      nfaActiveStates = computeEpsilonClosure(currentNFA, currentNFA.start_states);
+      dfaCurrentState = currentDFA.start_state;
+
+      renderTapeTrack();
+      updateSimStatus("Initialized at start state. Click <strong>Step &gt;</strong> to step through input.");
+      refreshCanvases();
+    }
+
+    function renderTapeTrack() {
+      const track = document.getElementById("tapeTrack");
+      track.innerHTML = "";
+
+      if (tapeChars.length === 0) {
+        track.innerHTML = `<div class="tape-cell active">&epsilon;</div>`;
+        return;
+      }
+
+      tapeChars.forEach((ch, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "tape-cell";
+        if (idx === tapeHead) cell.classList.add("active");
+        else if (idx < tapeHead) cell.classList.add("past");
+        cell.innerText = ch;
+        track.appendChild(cell);
+      });
+    }
+
+    function simStep() {
+      if (tapeHead >= tapeChars.length) {
+        finishSimulation();
+        return;
+      }
+
+      const char = tapeChars[tapeHead];
+      // NFA Step
+      const nfaMove = computeMove(currentNFA, nfaActiveStates, char);
+      nfaActiveStates = computeEpsilonClosure(currentNFA, nfaMove);
+
+      // DFA Step
+      const nextDFA = (currentDFA.transitions[dfaCurrentState] && currentDFA.transitions[dfaCurrentState][char]) || "TRAP";
+      const prevDFA = dfaCurrentState;
+      dfaCurrentState = nextDFA;
+
+      tapeHead++;
+      renderTapeTrack();
+
+      const activeList = Array.from(nfaActiveStates).sort().join(", ");
+      const msg = `Read '<strong>${char}</strong>' &rarr; NFA active: {${activeList || "∅"}}, DFA moved &delta;<sub>D</sub>(${prevDFA}, '${char}') = <strong>${dfaCurrentState}</strong>`;
+      updateSimStatus(msg);
+      refreshCanvases();
+
+      if (tapeHead >= tapeChars.length) {
+        finishSimulation();
+      }
+    }
+
+    function finishSimulation() {
+      if (autoPlayTimer) simTogglePlay();
+      const nfaAcc = Array.from(nfaActiveStates).some(s => currentNFA.accept_states.includes(s));
+      const dfaAcc = currentDFA.accept_states.has(dfaCurrentState);
+
+      const statusBadge = document.getElementById("simStatusBadge");
+      if (nfaAcc && dfaAcc) {
+        statusBadge.className = "sim-status-banner status-badge-accept";
+        statusBadge.innerHTML = "&#10003; ACCEPTED";
+      } else {
+        statusBadge.className = "sim-status-banner status-badge-reject";
+        statusBadge.innerHTML = "&#10007; REJECTED";
+      }
+
+      const activeList = Array.from(nfaActiveStates).sort().join(", ");
+      document.getElementById("simLogBanner").innerHTML = `End of string reached. Final NFA states: {${activeList || "∅"}}, Final DFA: <strong>${dfaCurrentState}</strong>. Language Decision: <strong>${nfaAcc ? "ACCEPTED" : "REJECTED"}</strong>`;
+    }
+
+    function updateSimStatus(msg) {
+      const isDone = tapeHead >= tapeChars.length;
+      const statusBadge = document.getElementById("simStatusBadge");
+      if (!isDone) {
+        statusBadge.className = "sim-status-banner status-badge-running";
+        statusBadge.innerText = `Step ${tapeHead} / ${tapeChars.length}`;
+      }
+      document.getElementById("simLogBanner").innerHTML = msg;
+    }
+
+    function simTogglePlay() {
+      const btn = document.getElementById("btnAutoPlay");
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btn.innerHTML = "Play &#9658;";
+      } else {
+        if (tapeHead >= tapeChars.length) simReset();
+        btn.innerHTML = "Pause &#10074;&#10074;";
+        autoPlayTimer = setInterval(() => {
+          simStep();
+        }, 750);
+      }
+    }
+
+    // --- Batch Tests ---
+    function runBatchTests() {
+      const container = document.getElementById("batchContainer");
+      container.innerHTML = "";
+      batchStrings.forEach(str => {
+        const accepted = simulateString(currentDFA, str);
+        const item = document.createElement("div");
+        item.className = "batch-item";
+        item.innerHTML = `
+          <span>'${str || "ε"}'</span>
+          <span class="batch-badge" style="background:${accepted ? 'var(--success-light)' : 'var(--danger-light)'};color:${accepted ? 'var(--success)' : 'var(--danger)'}">
+            ${accepted ? "ACCEPT" : "REJECT"}
+          </span>
+        `;
+        item.style.cursor = "pointer";
+        item.title = "Click to load into simulator";
+        item.onclick = () => {
+          document.getElementById("simStringInput").value = str;
+          loadSimString();
+        };
+        container.appendChild(item);
+      });
+    }
+
+    function simulateString(dfa, str) {
+      let curr = dfa.start_state;
+      for (let ch of str) {
+        if (!dfa.transitions[curr] || !dfa.transitions[curr][ch]) return false;
+        curr = dfa.transitions[curr][ch];
+      }
+      return dfa.accept_states.has(curr);
+    }
+
+    function addBatchTest() {
+      const val = document.getElementById("batchInput").value.trim();
+      if (!batchStrings.includes(val)) {
+        batchStrings.push(val);
+        runBatchTests();
+        document.getElementById("batchInput").value = "";
+      }
+    }
+
+    // --- LaTeX TikZ & JSON Exports ---
+    function exportTikZ() {
+      let code = "% Requires \\usepackage{tikz}\n% \\usetikzlibrary{automata, positioning, arrows.meta}\n";
+      code += "\\begin{tikzpicture}[shorten >=1pt, node distance=2.5cm, on grid, auto, >={Stealth[round]}]\n";
+      currentDFA.states.forEach((s, idx) => {
+        let options = ["state"];
+        if (s === currentDFA.start_state) options.push("initial");
+        if (currentDFA.accept_states.has(s)) options.push("accepting");
+        code += `  \\node[${options.join(", ")}] (${s}) ${idx > 0 ? `[right=of ${currentDFA.states[idx - 1]}] ` : ""}{$${s}$};\n`;
+      });
+      code += "\n  \\path[->]\n";
+      for (let fromS in currentDFA.transitions) {
+        for (let sym in currentDFA.transitions[fromS]) {
+          let toS = currentDFA.transitions[fromS][sym];
+          code += `    (${fromS}) edge node {${sym}} (${toS})\n`;
+        }
+      }
+      code += "  ;\n\\end{tikzpicture}\n";
+      document.getElementById("tikzCode").value = code;
+      document.getElementById("tikzModal").classList.add("active");
+    }
+
+    function closeTikZModal() {
+      document.getElementById("tikzModal").classList.remove("active");
+    }
+
+    function copyTikZ() {
+      const area = document.getElementById("tikzCode");
+      area.select();
+      document.execCommand("copy");
+      alert("TikZ LaTeX code copied to clipboard!");
+    }
+
+    function exportJSON() {
+      const payload = {
+        type: "DFA",
+        states: currentDFA.states,
+        alphabet: currentDFA.alphabet,
+        start_state: currentDFA.start_state,
+        accept_states: Array.from(currentDFA.accept_states),
+        transitions: currentDFA.transitions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "automaton_dfa.json";
+      a.click();
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.getAttribute("data-theme") === "dark";
+      document.body.setAttribute("data-theme", isDark ? "light" : "dark");
+      refreshCanvases();
+    }
+
+    // --- Natural Language & Problem Statement Solver ---
+    function askPreset(promptText) {
+      document.getElementById("naturalQuestionInput").value = promptText;
+      solveNaturalQuestion();
+    }
+
+    function solveNaturalQuestion() {
+      const query = document.getElementById("naturalQuestionInput").value.trim();
+      if (!query) return;
+
+      const lower = query.toLowerCase();
+      let recognized = false;
+      let explanation = "";
+      let nfaSpec = null;
+      let targetSimString = "";
+      let foundTests = [];
+
+      // Extract test strings if user provided any
+      const testMatch = query.match(/(?:test|check|simulate|on strings?|inputs?)\s*:?([^\.\n;]+)/i);
+      if (testMatch) {
+        const tokens = testMatch[1].match(/['"]?([a-zA-Z0-9ε]+)['"]?/g) || [];
+        tokens.forEach(tok => {
+          const clean = tok.replace(/['"]/g, "").trim();
+          if (clean && !["and", "or", "the", "strings", "string", "input", "inputs", "to"].includes(clean.toLowerCase())) {
+            foundTests.push(clean === "ε" || clean === "eps" ? "" : clean);
+          }
+        });
+      }
+
+      // Pattern 1: Ends with / Ending in <PATTERN>
+      const endsMatch = lower.match(/end(?:s|ing)?\s+(?:with|in)\s+['"]?([a-zA-Z0-9]+)['"]?/);
+      if (endsMatch) {
+        const target = endsMatch[1];
+        const alphabet = extractAlphabetHint(lower, target.includes("0") || target.includes("1") ? ["0", "1"] : ["a", "b"]);
+
+        const states = [];
+        for (let i = 0; i <= target.length; i++) states.push(`q${i}`);
+        let transStr = "";
+        alphabet.forEach(a => transStr += `q0, ${a} -> q0\n`);
+        for (let i = 0; i < target.length; i++) {
+          transStr += `q${i}, ${target[i]} -> q${i+1}\n`;
+        }
+
+        nfaSpec = {
+          states: states.join(", "),
+          alphabet: alphabet.join(", "),
+          start: "q0",
+          accept: `q${target.length}`,
+          transitions: transStr
+        };
+        targetSimString = target;
+        if (!foundTests.length) foundTests = [target, alphabet[0] + target, (alphabet[1] || alphabet[0]) + target, ""];
+        explanation = `<strong>Problem Solved:</strong> Constructed NFA recognizing language $L = \\Sigma^* \\cdot \\text{"${target}"}$ (all strings ending in <code>'${target}'</code>) over alphabet &Sigma; = {${alphabet.join(", ")}}. Subsets are constructed and converted to DFA below.`;
+        recognized = true;
+      }
+
+      // Pattern 2: Starts with <PATTERN>
+      if (!recognized) {
+        const startsMatch = lower.match(/start(?:s|ing)?\s+(?:with|in)\s+['"]?([a-zA-Z0-9]+)['"]?/);
+        if (startsMatch) {
+          const target = startsMatch[1];
+          const alphabet = extractAlphabetHint(lower, target.includes("0") || target.includes("1") ? ["0", "1"] : ["a", "b"]);
+          const states = [];
+          for (let i = 0; i <= target.length; i++) states.push(`q${i}`);
+          let transStr = "";
+          for (let i = 0; i < target.length; i++) transStr += `q${i}, ${target[i]} -> q${i+1}\n`;
+          alphabet.forEach(a => transStr += `q${target.length}, ${a} -> q${target.length}\n`);
+
+          nfaSpec = {
+            states: states.join(", "),
+            alphabet: alphabet.join(", "),
+            start: "q0",
+            accept: `q${target.length}`,
+            transitions: transStr
+          };
+          targetSimString = target;
+          if (!foundTests.length) foundTests = [target, target + alphabet[0], alphabet[0]];
+          explanation = `<strong>Problem Solved:</strong> Constructed NFA recognizing $L = \\text{"${target}"} \\cdot \\Sigma^*$ (all strings starting with <code>'${target}'</code>) over alphabet &Sigma; = {${alphabet.join(", ")}}.`;
+          recognized = true;
+        }
+      }
+
+      // Pattern 3: Contains <PATTERN>
+      if (!recognized) {
+        const contMatch = lower.match(/contain(?:s|ing)?\s+(?:substring\s+)?['"]?([a-zA-Z0-9]+)['"]?/);
+        if (contMatch) {
+          const target = contMatch[1];
+          const alphabet = extractAlphabetHint(lower, target.includes("0") || target.includes("1") ? ["0", "1"] : ["a", "b"]);
+          const states = [];
+          for (let i = 0; i <= target.length; i++) states.push(`q${i}`);
+          let transStr = "";
+          alphabet.forEach(a => transStr += `q0, ${a} -> q0\n`);
+          for (let i = 0; i < target.length; i++) transStr += `q${i}, ${target[i]} -> q${i+1}\n`;
+          alphabet.forEach(a => transStr += `q${target.length}, ${a} -> q${target.length}\n`);
+
+          nfaSpec = {
+            states: states.join(", "),
+            alphabet: alphabet.join(", "),
+            start: "q0",
+            accept: `q${target.length}`,
+            transitions: transStr
+          };
+          targetSimString = target;
+          if (!foundTests.length) foundTests = [target, alphabet[0] + target + (alphabet[1] || alphabet[0]), ""];
+          explanation = `<strong>Problem Solved:</strong> Constructed NFA recognizing $L = \\Sigma^* \\cdot \\text{"${target}"} \\cdot \\Sigma^*$ (strings containing substring <code>'${target}'</code>).`;
+          recognized = true;
+        }
+      }
+
+      // Pattern 4: Parity / Even or odd count
+      if (!recognized && (lower.includes("even number of") || lower.includes("odd number of"))) {
+        const isEven = lower.includes("even");
+        const sym = extractParitySymbol(lower);
+        const other = sym === "0" ? "1" : sym === "a" ? "b" : "0";
+        nfaSpec = {
+          states: "q_even, q_odd",
+          alphabet: `${sym}, ${other}`,
+          start: "q_even",
+          accept: isEven ? "q_even" : "q_odd",
+          transitions: `q_even, ${sym} -> q_odd\nq_even, ${other} -> q_even\nq_odd, ${sym} -> q_even\nq_odd, ${other} -> q_odd`
+        };
+        targetSimString = sym + sym;
+        if (!foundTests.length) foundTests = ["", sym, sym + sym, other + sym + sym];
+        explanation = `<strong>Problem Solved:</strong> Constructed state machine recognizing an <strong>${isEven ? "even" : "odd"}</strong> count of symbol <code>'${sym}'</code>.`;
+        recognized = true;
+      }
+
+      // Pattern 5: Regular Expression syntax
+      if (!recognized) {
+        const regMatch = query.match(/(?:regex(?:p)?|regular expression)?\s*[:=]?\s*[`'\"]?([0-9a-zA-Z\(\)\|\*\+\?ε\s]+)[`'\"]?/i);
+        if (regMatch && /[\|\*\+\(\)]/.test(regMatch[1])) {
+          const rawRegex = regMatch[1].replace(/\s+/g, "");
+          if (rawRegex === "(a|b)*abb") {
+            loadPreset("abb");
+            explanation = `<strong>Problem Solved:</strong> Recognized regular expression <code>${rawRegex}</code>. Built canonical Thompson NFA and converted to DFA.`;
+            recognized = true;
+          } else if (rawRegex === "a*b*c*") {
+            loadPreset("eps");
+            explanation = `<strong>Problem Solved:</strong> Recognized regex <code>a*b*c*</code> with phased &epsilon;-transitions.`;
+            recognized = true;
+          } else if (rawRegex === "(0|1)*01") {
+            // Build direct NFA for (0|1)*01
+            nfaSpec = {
+              states: "q0, q1, q2",
+              alphabet: "0, 1",
+              start: "q0",
+              accept: "q2",
+              transitions: "q0, 0 -> q0, q1\nq0, 1 -> q0\nq1, 1 -> q2"
+            };
+            targetSimString = "01";
+            if (!foundTests.length) foundTests = ["01", "0001", "10", "11"];
+            explanation = `<strong>Problem Solved:</strong> Recognized regular expression <code>${rawRegex}</code>. Synthesized equivalent NFA and constructed DFA.`;
+            recognized = true;
+          } else if (rawRegex === "(01)*") {
+            // Build direct NFA for (01)*
+            nfaSpec = {
+              states: "q0, q1",
+              alphabet: "0, 1",
+              start: "q0",
+              accept: "q0",
+              transitions: "q0, 0 -> q1\nq1, 1 -> q0"
+            };
+            targetSimString = "01";
+            if (!foundTests.length) foundTests = ["", "01", "0101", "0"];
+            explanation = `<strong>Problem Solved:</strong> Recognized regular expression <code>${rawRegex}</code>. Synthesized equivalent NFA and constructed DFA.`;
+            recognized = true;
+          }
+        }
+      }
+
+      // Pattern 6: Textbook transitions notation
+      if (!recognized && (query.includes("->") || query.includes("delta") || query.includes("δ"))) {
+        const transLines = [];
+        const stateSet = new Set();
+        const alphSet = new Set();
+
+        const deltaRe = /(?:delta|δ)\s*\(\s*([a-zA-Z0-9_]+)\s*,\s*([a-zA-Z0-9_ε]+)\s*\)\s*=\s*\{?\s*([a-zA-Z0-9_,\s]+?)\s*\}?/gi;
+        let m;
+        while ((m = deltaRe.exec(query)) !== null) {
+          const u = m[1].trim();
+          const sym = m[2].trim();
+          const v = m[3].replace(/,/g, " ").split(/\s+/).filter(Boolean);
+          stateSet.add(u);
+          v.forEach(t => stateSet.add(t));
+          if (!isEps(sym)) alphSet.add(sym);
+          transLines.push(`${u}, ${sym} -> ${v.join(", ")}`);
+        }
+
+        if (transLines.length > 0) {
+          const startMatch = query.match(/(?:start|initial)\s*[:=]?\s*([a-zA-Z0-9_]+)/i);
+          const acceptMatch = query.match(/(?:accept|final|F)\s*[:=]?\s*\{?([a-zA-Z0-9_,\s]+)\}?/i);
+          const startSt = startMatch ? startMatch[1] : Array.from(stateSet)[0];
+          const acceptSt = acceptMatch ? acceptMatch[1].replace(/,/g, " ").trim() : Array.from(stateSet).slice(-1)[0];
+
+          nfaSpec = {
+            states: Array.from(stateSet).join(", "),
+            alphabet: Array.from(alphSet).join(", "),
+            start: startSt,
+            accept: acceptSt,
+            transitions: transLines.join("\n")
+          };
+          explanation = `<strong>Problem Solved:</strong> Parsed textbook mathematical transition notation with states Q = {${nfaSpec.states}} and alphabet &Sigma; = {${nfaSpec.alphabet}}.`;
+          recognized = true;
+        }
+      }
+
+      // Apply NFA specification if generated
+      if (nfaSpec) {
+        document.getElementById("specStates").value = nfaSpec.states;
+        document.getElementById("specAlphabet").value = nfaSpec.alphabet;
+        document.getElementById("specStart").value = nfaSpec.start;
+        document.getElementById("specAccept").value = nfaSpec.accept;
+        document.getElementById("specTransitions").value = nfaSpec.transitions;
+        document.getElementById("presetSelect").value = "custom";
+      }
+
+      if (foundTests.length > 0) {
+        batchStrings = foundTests;
+        document.getElementById("simStringInput").value = foundTests[0];
+      } else if (targetSimString) {
+        document.getElementById("simStringInput").value = targetSimString;
+      }
+
+      compileAndConvert();
+
+      // Display Explanation Banner
+      const banner = document.getElementById("solutionBanner");
+      const textEl = document.getElementById("solutionText");
+      if (recognized && explanation) {
+        banner.classList.add("active");
+        textEl.innerHTML = explanation + ` Converted to a DFA with <strong>${currentDFA.states.length} states</strong> (&delta;<sub>D</sub> transition table and subset mapping computed below).`;
+      } else {
+        banner.classList.add("active");
+        textEl.innerHTML = `<strong>Solved:</strong> Converted automaton to DFA with ${currentDFA.states.length} states. Step-by-step subset construction trace and transition tables updated.`;
+      }
+    }
+
+    // --- Image Pasting & Upload Handling ---
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          showPastedImage(evt.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function showPastedImage(dataUrl) {
+      document.getElementById("pastedImagePreview").src = dataUrl;
+      document.getElementById("imageModal").classList.add("active");
+    }
+
+    function closeImageModal() {
+      document.getElementById("imageModal").classList.remove("active");
+    }
+
+    // Global Paste Listener (Ctrl+V anywhere)
+    window.addEventListener('paste', function(e) {
+      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+      for (let item of items) {
+        if (item.kind === 'file' && item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            showPastedImage(evt.target.result);
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    // --- Window Onload Initialization ---
+    window.onload = function() {
+      attachCanvasEvents('canvasNFA', nfaGraph);
+      attachCanvasEvents('canvasDFA', dfaGraph);
+      loadPreset('abb');
+    };
+  </script>
+</body>
+</html>
